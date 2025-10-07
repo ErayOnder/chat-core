@@ -8,9 +8,13 @@ import (
 	"os/signal"
 	"syscall"
 
+	"github.com/ErayOnder/chat-core/internal/clients"
 	"github.com/ErayOnder/chat-core/internal/config"
 	"github.com/ErayOnder/chat-core/internal/database"
 	"github.com/ErayOnder/chat-core/internal/handlers"
+	"github.com/ErayOnder/chat-core/internal/middleware"
+	"github.com/ErayOnder/chat-core/internal/repositories"
+	"github.com/ErayOnder/chat-core/internal/services"
 	"github.com/gorilla/mux"
 )
 
@@ -36,9 +40,40 @@ func main() {
 	// Initialize router
 	router := mux.NewRouter()
 
-	// Health check endpoint
+	// Enable CORS for all routes
+	router.Use(middleware.CORS)
+
+	// Initialize clients
+	llmClient := clients.NewLLMClient(cfg.LLM.ServiceURL)
+
+	// Initialize repositories
+	conversationRepo := repositories.NewConversationRepository(db.DB)
+	messageRepo := repositories.NewMessageRepository(db.DB)
+
+	// Initialize services
+	conversationService := services.NewConversationService(conversationRepo)
+	messageService := services.NewMessageService(messageRepo, conversationRepo, llmClient)
+
+	// Initialize handlers
 	healthHandler := handlers.NewHealthHandler(db)
+	conversationHandler := handlers.NewConversationHandler(conversationService)
+	messageHandler := handlers.NewMessageHandler(messageService)
+
+	// Health check endpoint
 	router.HandleFunc("/health", healthHandler.Check).Methods("GET")
+
+	// Conversation routes
+	router.HandleFunc("/conversations", conversationHandler.ListConversations).Methods("GET")
+	router.HandleFunc("/conversations", conversationHandler.CreateConversation).Methods("POST")
+	router.HandleFunc("/conversations/{id}", conversationHandler.GetConversation).Methods("GET")
+	router.HandleFunc("/conversations/{id}", conversationHandler.UpdateConversation).Methods("PATCH")
+	router.HandleFunc("/conversations/{id}", conversationHandler.DeleteConversation).Methods("DELETE")
+
+	// Message routes
+	router.HandleFunc("/conversations/{id}/messages", messageHandler.GetMessages).Methods("GET")
+	router.HandleFunc("/conversations/{id}/messages/chat", messageHandler.SendMessage).Methods("POST")
+	router.HandleFunc("/messages/{messageId}", messageHandler.GetMessage).Methods("GET")
+	router.HandleFunc("/messages/{messageId}", messageHandler.DeleteMessage).Methods("DELETE")
 
 	// Start server
 	addr := fmt.Sprintf("%s:%s", cfg.Server.Host, cfg.Server.Port)

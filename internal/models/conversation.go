@@ -33,3 +33,17 @@ func (c *Conversation) BeforeCreate(tx *gorm.DB) error {
 func (Conversation) TableName() string {
 	return "conversations"
 }
+
+// CreateConversationRequest represents the request to create a conversation
+type CreateConversationRequest struct {
+	Title        string  `json:"title"`
+	ModelName    string  `json:"modelName"`
+	SystemPrompt *string `json:"systemPrompt,omitempty"`
+}
+
+// UpdateConversationRequest represents the request to update a conversation
+type UpdateConversationRequest struct {
+	Title      *string `json:"title,omitempty"`
+	IsArchived *bool   `json:"isArchived,omitempty"`
+	IsPinned   *bool   `json:"isPinned,omitempty"`
+}

@@ -40,3 +40,27 @@ func (m *Message) BeforeCreate(tx *gorm.DB) error {
 func (Message) TableName() string {
 	return "messages"
 }
+
+// SendMessageRequest represents the request to send a message
+type SendMessageRequest struct {
+	Content string `json:"content"`
+}
+
+// MessagePairResponse represents the response containing both user and assistant messages
+type MessagePairResponse struct {
+	UserMessage      *Message  `json:"userMessage"`
+	AssistantMessage *Message  `json:"assistantMessage"`
+	ConversationID   uuid.UUID `json:"conversationId"`
+}
+
+// GenerateRequest represents the request to LLM service
+type GenerateRequest struct {
+	Prompt string `json:"prompt"`
+	Model  string `json:"model,omitempty"`
+}
+
+// GenerateResponse represents the response from LLM service
+type GenerateResponse struct {
+	Response string `json:"response"`
+	Model    string `json:"model,omitempty"`
+}

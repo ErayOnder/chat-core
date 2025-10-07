@@ -10,6 +10,7 @@ import (
 type Config struct {
 	Server   ServerConfig
 	Database DatabaseConfig
+	LLM      LLMConfig
 }
 
 type ServerConfig struct {
@@ -24,6 +25,10 @@ type DatabaseConfig struct {
 	Password string
 	DBName   string
 	SSLMode  string
+}
+
+type LLMConfig struct {
+	ServiceURL string
 }
 
 // Load loads configuration from environment variables
@@ -43,6 +48,9 @@ func Load() (*Config, error) {
 			Password: getEnv("DB_PASSWORD", "chatbot_password"),
 			DBName:   getEnv("DB_NAME", "chatbot"),
 			SSLMode:  getEnv("DB_SSL_MODE", "disable"),
+		},
+		LLM: LLMConfig{
+			ServiceURL: getEnv("LLM_SERVICE_URL", "http://localhost:3000"),
 		},
 	}
 

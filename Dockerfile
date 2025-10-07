@@ -21,8 +21,8 @@ FROM alpine:latest
 
 WORKDIR /app
 
-# Install ca-certificates for HTTPS
-RUN apk --no-cache add ca-certificates
+# Install ca-certificates and wget for healthcheck
+RUN apk --no-cache add ca-certificates wget
 
 # Copy binary from builder
 COPY --from=builder /chat-core .
