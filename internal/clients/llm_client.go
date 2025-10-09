@@ -27,7 +27,7 @@ func NewLLMClient(baseURL string) LLMClient {
 }
 
 func (c *llmClient) Generate(prompt string, model string) (string, error) {
-	reqBody := models.GenerateRequest{
+	reqBody := models.GenerateMessageRequest{
 		Prompt: prompt,
 		Model:  model,
 	}
@@ -49,7 +49,7 @@ func (c *llmClient) Generate(prompt string, model string) (string, error) {
 		return "", fmt.Errorf("LLM service returned status %d: %s", resp.StatusCode, string(body))
 	}
 
-	var llmResponse models.GenerateResponse
+	var llmResponse models.GenerateMessageResponse
 	if err := json.NewDecoder(resp.Body).Decode(&llmResponse); err != nil {
 		return "", fmt.Errorf("failed to decode response: %w", err)
 	}

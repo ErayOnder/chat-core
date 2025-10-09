@@ -7,10 +7,10 @@ import (
 )
 
 type ConversationRepository interface {
-	FindAll() ([]models.Conversation, error)
-	FindByID(id uuid.UUID) (*models.Conversation, error)
-	FindByIDWithMessages(id uuid.UUID) (*models.Conversation, error)
 	Create(conversation *models.Conversation) error
+	FindAll() ([]models.Conversation, error)
+	FindByIDWithMessages(id uuid.UUID) (*models.Conversation, error)
+	FindByID(id uuid.UUID) (*models.Conversation, error)
 	Update(conversation *models.Conversation) error
 	Delete(id uuid.UUID) error
 }
@@ -23,19 +23,14 @@ func NewConversationRepository(db *gorm.DB) ConversationRepository {
 	return &conversationRepository{db: db}
 }
 
+func (r *conversationRepository) Create(conversation *models.Conversation) error {
+	return r.db.Create(conversation).Error
+}
+
 func (r *conversationRepository) FindAll() ([]models.Conversation, error) {
 	var conversations []models.Conversation
 	err := r.db.Order("created_at DESC").Find(&conversations).Error
 	return conversations, err
-}
-
-func (r *conversationRepository) FindByID(id uuid.UUID) (*models.Conversation, error) {
-	var conversation models.Conversation
-	err := r.db.First(&conversation, id).Error
-	if err != nil {
-		return nil, err
-	}
-	return &conversation, nil
 }
 
 func (r *conversationRepository) FindByIDWithMessages(id uuid.UUID) (*models.Conversation, error) {
@@ -47,8 +42,13 @@ func (r *conversationRepository) FindByIDWithMessages(id uuid.UUID) (*models.Con
 	return &conversation, nil
 }
 
-func (r *conversationRepository) Create(conversation *models.Conversation) error {
-	return r.db.Create(conversation).Error
+func (r *conversationRepository) FindByID(id uuid.UUID) (*models.Conversation, error) {
+	var conversation models.Conversation
+	err := r.db.First(&conversation, id).Error
+	if err != nil {
+		return nil, err
+	}
+	return &conversation, nil
 }
 
 func (r *conversationRepository) Update(conversation *models.Conversation) error {

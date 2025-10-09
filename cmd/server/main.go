@@ -63,17 +63,13 @@ func main() {
 	router.HandleFunc("/health", healthHandler.Check).Methods("GET")
 
 	// Conversation routes
-	router.HandleFunc("/conversations", conversationHandler.ListConversations).Methods("GET")
 	router.HandleFunc("/conversations", conversationHandler.CreateConversation).Methods("POST")
+	router.HandleFunc("/conversations", conversationHandler.GetConversations).Methods("GET")
 	router.HandleFunc("/conversations/{id}", conversationHandler.GetConversation).Methods("GET")
-	router.HandleFunc("/conversations/{id}", conversationHandler.UpdateConversation).Methods("PATCH")
 	router.HandleFunc("/conversations/{id}", conversationHandler.DeleteConversation).Methods("DELETE")
 
 	// Message routes
-	router.HandleFunc("/conversations/{id}/messages", messageHandler.GetMessages).Methods("GET")
 	router.HandleFunc("/conversations/{id}/messages/chat", messageHandler.SendMessage).Methods("POST")
-	router.HandleFunc("/messages/{messageId}", messageHandler.GetMessage).Methods("GET")
-	router.HandleFunc("/messages/{messageId}", messageHandler.DeleteMessage).Methods("DELETE")
 
 	// Start server
 	addr := fmt.Sprintf("%s:%s", cfg.Server.Host, cfg.Server.Port)

@@ -8,14 +8,11 @@ import (
 )
 
 type Conversation struct {
-	ID           uuid.UUID `gorm:"type:uuid;primary_key;default:gen_random_uuid()" json:"id"`
-	Title        string    `gorm:"type:varchar(255);not null" json:"title"`
-	ModelName    string    `gorm:"type:varchar(100);default:'llama3.2'" json:"modelName"`
-	SystemPrompt *string   `gorm:"type:text" json:"systemPrompt,omitempty"`
-	IsArchived   bool      `gorm:"default:false" json:"isArchived"`
-	IsPinned     bool      `gorm:"default:false" json:"isPinned"`
-	CreatedAt    time.Time `json:"createdAt"`
-	UpdatedAt    time.Time `json:"updatedAt"`
+	ID        uuid.UUID `gorm:"type:uuid;primary_key;default:gen_random_uuid()" json:"id"`
+	Title     string    `gorm:"type:varchar(255);not null" json:"title"`
+	ModelName string    `gorm:"type:varchar(100);default:'llama3.2'" json:"modelName"`
+	CreatedAt time.Time `json:"createdAt"`
+	UpdatedAt time.Time `json:"updatedAt"`
 
 	// Relationships
 	Messages []Message `gorm:"foreignKey:ConversationID;constraint:OnDelete:CASCADE" json:"messages,omitempty"`
@@ -32,18 +29,4 @@ func (c *Conversation) BeforeCreate(tx *gorm.DB) error {
 // TableName specifies the table name for Conversation
 func (Conversation) TableName() string {
 	return "conversations"
-}
-
-// CreateConversationRequest represents the request to create a conversation
-type CreateConversationRequest struct {
-	Title        string  `json:"title"`
-	ModelName    string  `json:"modelName"`
-	SystemPrompt *string `json:"systemPrompt,omitempty"`
-}
-
-// UpdateConversationRequest represents the request to update a conversation
-type UpdateConversationRequest struct {
-	Title      *string `json:"title,omitempty"`
-	IsArchived *bool   `json:"isArchived,omitempty"`
-	IsPinned   *bool   `json:"isPinned,omitempty"`
 }

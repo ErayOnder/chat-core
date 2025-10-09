@@ -11,10 +11,7 @@ import (
 )
 
 type MessageService interface {
-	GetByConversationID(conversationID uuid.UUID) ([]models.Message, error)
-	GetByID(id uuid.UUID) (*models.Message, error)
-	SendMessage(conversationID uuid.UUID, userContent string) (*models.MessagePairResponse, error)
-	Delete(id uuid.UUID) error
+	SendMessage(conversationID uuid.UUID, userContent string) (*models.Message, error)
 }
 
 type messageService struct {
@@ -31,29 +28,17 @@ func NewMessageService(messageRepo repositories.MessageRepository, conversationR
 	}
 }
 
-func (s *messageService) GetByConversationID(conversationID uuid.UUID) ([]models.Message, error) {
-	return s.messageRepo.FindByConversationID(conversationID)
-}
-
-func (s *messageService) GetByID(id uuid.UUID) (*models.Message, error) {
-	return s.messageRepo.FindByID(id)
-}
-
-func (s *messageService) Delete(id uuid.UUID) error {
-	return s.messageRepo.Delete(id)
-}
-
 // SendMessage creates a user message, calls LLM, and saves the assistant response
-func (s *messageService) SendMessage(conversationID uuid.UUID, userContent string) (*models.MessagePairResponse, error) {
+func (s *messageService) SendMessage(conversationID uuid.UUID, userContent string) (*models.Message, error) {
+	// Validate user content
+	if userContent == "" {
+		return nil, errors.New("content cannot be empty")
+	}
+
 	// Verify conversation exists and get model name
 	conversation, err := s.conversationRepo.FindByID(conversationID)
 	if err != nil {
 		return nil, err
-	}
-
-	// Validate user content
-	if userContent == "" {
-		return nil, errors.New("content cannot be empty")
 	}
 
 	// Step 1: Save user message
@@ -68,6 +53,7 @@ func (s *messageService) SendMessage(conversationID uuid.UUID, userContent strin
 		return nil, err
 	}
 
+	// Potential bug: what happens when the title is entered as "New Chat" later when title rename feature is enabled?
 	// Auto-generate title from first user message
 	if conversation.Title == "New Chat" {
 		generatedTitle := GenerateTitle(userContent, 50)
@@ -96,9 +82,5 @@ func (s *messageService) SendMessage(conversationID uuid.UUID, userContent strin
 		return nil, err
 	}
 
-	return &models.MessagePairResponse{
-		UserMessage:      userMessage,
-		AssistantMessage: assistantMessage,
-		ConversationID:   conversationID,
-	}, nil
+	return assistantMessage, nil
 }

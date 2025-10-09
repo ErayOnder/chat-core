@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/ErayOnder/chat-core/internal/models"
 	"github.com/ErayOnder/chat-core/internal/services"
 	"github.com/google/uuid"
 	"github.com/gorilla/mux"
@@ -19,27 +18,9 @@ func NewConversationHandler(service services.ConversationService) *ConversationH
 	return &ConversationHandler{service: service}
 }
 
-// ListConversations returns all conversations
-func (h *ConversationHandler) ListConversations(w http.ResponseWriter, r *http.Request) {
-	conversations, err := h.service.GetAll()
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(conversations)
-}
-
 // CreateConversation creates a new conversation
 func (h *ConversationHandler) CreateConversation(w http.ResponseWriter, r *http.Request) {
-	var req models.CreateConversationRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		http.Error(w, "Invalid request body", http.StatusBadRequest)
-		return
-	}
-
-	conversation, err := h.service.Create(req.Title, req.ModelName, req.SystemPrompt)
+	conversation, err := h.service.Create()
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -48,6 +29,18 @@ func (h *ConversationHandler) CreateConversation(w http.ResponseWriter, r *http.
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(conversation)
+}
+
+// GetConversations returns all conversations
+func (h *ConversationHandler) GetConversations(w http.ResponseWriter, r *http.Request) {
+	conversations, err := h.service.GetAll()
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(conversations)
 }
 
 // GetConversation returns a single conversation with its messages
@@ -62,37 +55,6 @@ func (h *ConversationHandler) GetConversation(w http.ResponseWriter, r *http.Req
 	}
 
 	conversation, err := h.service.GetByIDWithMessages(conversationID)
-	if err != nil {
-		if err == gorm.ErrRecordNotFound {
-			http.Error(w, "Conversation not found", http.StatusNotFound)
-			return
-		}
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(conversation)
-}
-
-// UpdateConversation updates a conversation
-func (h *ConversationHandler) UpdateConversation(w http.ResponseWriter, r *http.Request) {
-	vars := mux.Vars(r)
-	id := vars["id"]
-
-	conversationID, err := uuid.Parse(id)
-	if err != nil {
-		http.Error(w, "Invalid conversation ID", http.StatusBadRequest)
-		return
-	}
-
-	var req models.UpdateConversationRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		http.Error(w, "Invalid request body", http.StatusBadRequest)
-		return
-	}
-
-	conversation, err := h.service.Update(conversationID, req.Title, req.IsArchived, req.IsPinned)
 	if err != nil {
 		if err == gorm.ErrRecordNotFound {
 			http.Error(w, "Conversation not found", http.StatusNotFound)
