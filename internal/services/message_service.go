@@ -28,7 +28,7 @@ func NewMessageService(messageRepo repositories.MessageRepository, conversationR
 	}
 }
 
-// SendMessage creates a user message, calls LLM, and saves the assistant response
+// SendMessage creates a user message, calls LLM, and saves the bot response
 func (s *messageService) SendMessage(conversationID uuid.UUID, userContent string) (*models.Message, error) {
 	// Validate user content
 	if userContent == "" {
@@ -45,6 +45,7 @@ func (s *messageService) SendMessage(conversationID uuid.UUID, userContent strin
 	userMessage := &models.Message{
 		ConversationID: conversationID,
 		Role:           models.RoleUser,
+		ResponseTimeMs: nil,
 		Content:        userContent,
 	}
 
@@ -69,18 +70,18 @@ func (s *messageService) SendMessage(conversationID uuid.UUID, userContent strin
 	}
 	responseTime := int(time.Since(startTime).Milliseconds())
 
-	// Step 3: Save assistant message
-	assistantMessage := &models.Message{
+	// Step 3: Save bot message
+	botMessage := &models.Message{
 		ConversationID: conversationID,
-		Role:           models.RoleAssistant,
+		Role:           models.RoleBot,
 		Content:        llmResponse,
 		ResponseTimeMs: &responseTime,
 	}
 
-	err = s.messageRepo.Create(assistantMessage)
+	err = s.messageRepo.Create(botMessage)
 	if err != nil {
 		return nil, err
 	}
 
-	return assistantMessage, nil
+	return botMessage, nil
 }

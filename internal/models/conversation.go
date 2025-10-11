@@ -10,7 +10,7 @@ import (
 type Conversation struct {
 	ID        uuid.UUID `gorm:"type:uuid;primary_key;default:gen_random_uuid()" json:"id"`
 	Title     string    `gorm:"type:varchar(255);not null" json:"title"`
-	ModelName string    `gorm:"type:varchar(100);default:'llama3.2'" json:"modelName"`
+	ModelName string    `gorm:"type:varchar(100);default:'gemini-2.5-flash'" json:"modelName"`
 	CreatedAt time.Time `json:"createdAt"`
 	UpdatedAt time.Time `json:"updatedAt"`
 

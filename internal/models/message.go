@@ -10,8 +10,8 @@ import (
 type MessageRole string
 
 const (
-	RoleUser      MessageRole = "user"
-	RoleAssistant MessageRole = "assistant"
+	RoleUser MessageRole = "user"
+	RoleBot  MessageRole = "bot"
 )
 
 type Message struct {

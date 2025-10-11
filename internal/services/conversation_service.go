@@ -26,7 +26,7 @@ func NewConversationService(repo repositories.ConversationRepository) Conversati
 func (s *conversationService) Create() (*models.Conversation, error) {
 	conversation := &models.Conversation{
 		Title:     "New Chat",
-		ModelName: "llama3.2",
+		ModelName: "gemini-2.5-flash",
 	}
 
 	err := s.repo.Create(conversation)
