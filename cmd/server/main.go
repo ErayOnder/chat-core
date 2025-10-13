@@ -42,6 +42,7 @@ func main() {
 
 	// Enable CORS for all routes
 	router.Use(middleware.CORS)
+	router.Use(middleware.Logging)
 
 	// Initialize clients
 	llmClient := clients.NewLLMClient(cfg.LLM.ServiceURL)
